@@ -1,0 +1,26 @@
+{% extends "loja/base.html" %}
+
+{% block conteudo %}
+<div class="p-5 mb-4 bg-body-tertiary rounded-3">
+  <h1 class="display-5 fw-bold">Pão quentinho, sem fila</h1>
+  <p class="fs-5">Escolha seus produtos pelo site e retire na padaria sem esperar.</p>
+  <a class="btn btn-warning btn-lg" href="{% url 'catalogo' %}">Ver catálogo</a>
+</div>
+
+<h2 class="h4 mb-3">Destaques</h2>
+<div class="row">
+  {% for produto in destaques %}
+    <div class="col-md-4 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ produto.nome }}</h5>
+          <p class="card-text">{{ produto.descricao }}</p>
+          <p class="fw-bold mb-0">R$ {{ produto.preco }}</p>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p>Nenhum produto disponível no momento.</p>
+  {% endfor %}
+</div>
+{% endblock %}
