@@ -1,0 +1,16 @@
+{% extends "loja/base.html" %}
+
+{% block titulo %}{{ produto.nome }} - Padaria Pão Quente{% endblock %}
+
+{% block conteudo %}
+<a class="btn btn-outline-secondary btn-sm mb-3" href="{% url 'catalogo' %}">← Voltar ao catálogo</a>
+
+<div class="card">
+  <div class="card-body">
+    <p class="text-muted mb-1">{{ produto.categoria.nome }}</p>
+    <h1 class="h3">{{ produto.nome }}</h1>
+    <p>{{ produto.descricao|default:"Sem descrição." }}</p>
+    <p class="fs-4 fw-bold">R$ {{ produto.preco }}</p>
+  </div>
+</div>
+{% endblock %}

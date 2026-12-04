@@ -23,6 +23,7 @@
           <p class="text-muted">{{ produto.categoria.nome }}</p>
           <p class="card-text">{{ produto.descricao }}</p>
           <p class="fw-bold mb-0">R$ {{ produto.preco }}</p>
+          <a class="btn btn-sm btn-warning mt-3" href="{% url 'detalhe' produto.id %}">Ver detalhes</a>
         </div>
       </div>
     </div>

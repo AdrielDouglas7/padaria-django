@@ -21,3 +21,6 @@ def catalogo(request, categoria_id=None):
     })
 
 
+def detalhe(request, produto_id):
+    produto = get_object_or_404(Produto, id=produto_id, disponivel=True)
+    return render(request, "loja/detalhe.html", {"produto": produto})
