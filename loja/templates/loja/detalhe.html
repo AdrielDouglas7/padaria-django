@@ -11,6 +11,10 @@
     <h1 class="h3">{{ produto.nome }}</h1>
     <p>{{ produto.descricao|default:"Sem descrição." }}</p>
     <p class="fs-4 fw-bold">R$ {{ produto.preco }}</p>
+    <form method="post" action="{% url 'adicionar_ao_carrinho' produto.id %}">
+      {% csrf_token %}
+    <button type="submit" class="btn btn-warning">Adicionar ao carrinho</button>
+    </form>
   </div>
 </div>
 {% endblock %}

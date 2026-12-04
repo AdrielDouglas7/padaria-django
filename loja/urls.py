@@ -6,4 +6,7 @@ urlpatterns = [
     path("catalogo/", views.catalogo, name="catalogo"),
     path("catalogo/<int:categoria_id>/", views.catalogo, name="catalogo_categoria"),
     path("produto/<int:produto_id>/", views.detalhe, name="detalhe"),
+    path("carrinho/", views.ver_carrinho, name="carrinho"),
+    path("carrinho/adicionar/<int:produto_id>/", views.adicionar_ao_carrinho, name="adicionar_ao_carrinho"),
+    path("carrinho/remover/<int:produto_id>/", views.remover_do_carrinho, name="remover_do_carrinho"),
 ]
