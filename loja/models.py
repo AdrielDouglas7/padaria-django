@@ -1,3 +1,4 @@
+from django.conf import settings
 from decimal import Decimal
 from django.db import models
 
@@ -32,6 +33,10 @@ class Pedido(models.Model):
         ("retirado", "Retirado"),
     ]
     nome_cliente = models.CharField(max_length=120)
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="pedidos",
+    )
     telefone = models.CharField(max_length=20)
     observacao = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS, default="recebido")

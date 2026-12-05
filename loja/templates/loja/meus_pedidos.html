@@ -1,0 +1,30 @@
+{% extends "loja/base.html" %}
+
+{% block titulo %}Meus pedidos - Padaria Pão Quente{% endblock %}
+
+{% block conteudo %}
+<h1 class="h3 mb-3">Meus pedidos</h1>
+
+{% for pedido in pedidos %}
+<div class="card mb-3">
+  <div class="card-header d-flex justify-content-between">
+    <span>Pedido #{{ pedido.id }} · {{ pedido.criado_em|date:"d/m/Y H:i" }}</span>
+    <strong>{{ pedido.get_status_display }}</strong>
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for item in pedido.itens.all %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span>{{ item.quantidade }}x {{ item.produto.nome }}</span>
+      <span>R$ {{ item.subtotal }}</span>
+    </li>
+    {% endfor %}
+    <li class="list-group-item d-flex justify-content-between fw-bold">
+      <span>Total</span><span>R$ {{ pedido.total }}</span>
+    </li>
+  </ul>
+</div>
+{% empty %}
+<p>Você ainda não fez nenhum pedido.</p>
+<a class="btn btn-warning" href="{% url 'catalogo' %}">Ver catálogo</a>
+{% endfor %}
+{% endblock %}
