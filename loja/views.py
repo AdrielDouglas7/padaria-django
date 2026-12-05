@@ -1,11 +1,9 @@
 from decimal import Decimal
-from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
-from .forms import PedidoForm, CadastroForm
+from .forms import PedidoForm
 from .models import Categoria, Produto, Pedido, ItemPedido
 
 
@@ -79,10 +77,14 @@ def finalizar_pedido(request):
         form = PedidoForm(request.POST)
         if form.is_valid():
             with transaction.atomic():
-                pedido = form.save(commit=False)
-                if request.user.is_authenticated:
-                    pedido.cliente = request.user
-                pedido.save()
+                pedido = form.save()
+                for item in itens:
+                    ItemPedido.objects.create(
+                        pedido=pedido,
+                        produto=item["produto"],
+                        quantidade=item["quantidade"],
+                        preco_unitario=item["produto"].preco,
+                    )
             request.session["carrinho"] = {}
             request.session["ultimo_pedido"] = pedido.id
             return redirect("pedido_confirmado", pedido_id=pedido.id)
@@ -95,27 +97,8 @@ def pedido_confirmado(request, pedido_id):
     pedido = get_object_or_404(Pedido, id=pedido_id)
     pode_ver = (
         request.user.is_staff
-        or (pedido.cliente_id is not None and pedido.cliente_id == request.user.id)
         or request.session.get("ultimo_pedido") == pedido.id
     )
     if not pode_ver:
         raise Http404
     return render(request, "loja/pedido_confirmado.html", {"pedido": pedido})
-
-
-def cadastro(request):
-    if request.method == "POST":
-        form = CadastroForm(request.POST)
-        if form.is_valid():
-            usuario = form.save()
-            login(request, usuario)
-            return redirect("home")
-    else:
-        form = CadastroForm()
-    return render(request, "loja/cadastro.html", {"form": form})
-
-
-@login_required
-def meus_pedidos(request):
-    pedidos = Pedido.objects.filter(cliente=request.user).order_by("-criado_em")
-    return render(request, "loja/meus_pedidos.html", {"pedidos": pedidos})
