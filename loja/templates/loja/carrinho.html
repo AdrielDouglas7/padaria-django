@@ -30,7 +30,7 @@
     <tr><th colspan="3" class="text-end">Total</th><th>R$ {{ total }}</th><th></th></tr>
   </tfoot>
 </table>
-<a class="btn btn-outline-secondary" href="{% url 'catalogo' %}">Continuar comprando</a>
+<a class="btn btn-outline-secondary" href="{% url 'catalogo' %}">Continuar comprando</a> <a class="btn btn-warning" href="{% url 'finalizar_pedido' %}">Finalizar pedido</a>
 {% else %}
 <p>Seu carrinho está vazio.</p>
 <a class="btn btn-warning" href="{% url 'catalogo' %}">Ver catálogo</a>

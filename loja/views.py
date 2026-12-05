@@ -1,7 +1,9 @@
 from decimal import Decimal
+from django.db import transaction
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views.decorators.http import require_POST
-from .models import Categoria, Produto
+from .forms import PedidoForm
+from .models import Categoria, Produto, Pedido, ItemPedido
 
 
 def home(request):
@@ -46,7 +48,7 @@ def remover_do_carrinho(request, produto_id):
     return redirect("carrinho")
 
 
-def ver_carrinho(request):
+def _itens_do_carrinho(request):
     carrinho = request.session.get("carrinho", {})
     itens = []
     for produto_id, quantidade in carrinho.items():
@@ -58,4 +60,37 @@ def ver_carrinho(request):
                 "subtotal": produto.preco * quantidade,
             })
     total = sum((item["subtotal"] for item in itens), Decimal("0"))
+    return itens, total
+
+
+def ver_carrinho(request):
+    itens, total = _itens_do_carrinho(request)
     return render(request, "loja/carrinho.html", {"itens": itens, "total": total})
+
+
+def finalizar_pedido(request):
+    itens, total = _itens_do_carrinho(request)
+    if not itens:
+        return redirect("carrinho")
+    if request.method == "POST":
+        form = PedidoForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                pedido = form.save()
+                for item in itens:
+                    ItemPedido.objects.create(
+                        pedido=pedido,
+                        produto=item["produto"],
+                        quantidade=item["quantidade"],
+                        preco_unitario=item["produto"].preco,
+                    )
+            request.session["carrinho"] = {}
+            return redirect("pedido_confirmado", pedido_id=pedido.id)
+    else:
+        form = PedidoForm()
+    return render(request, "loja/finalizar.html", {"form": form, "itens": itens, "total": total})
+
+
+def pedido_confirmado(request, pedido_id):
+    pedido = get_object_or_404(Pedido, id=pedido_id)
+    return render(request, "loja/pedido_confirmado.html", {"pedido": pedido})
